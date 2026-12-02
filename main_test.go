@@ -429,7 +429,7 @@ func historyFixture(t *testing.T, a *application) ([]byte, []dataRow) {
 	header := "\uFEFF" + strings.Join(csvHeader, ",") + "\r\n"
 	success := "\"2026-09-22 12:00:00\",example.com,5201,10,1,12.3,成功\r\n"
 	failure := "2026-09-22 12:00:01,example.com,5201,10,1,-,失败\n"
-	raw := []byte(header + success + failure + success)
+	raw := []byte(header + success + failure + "\r\n\n" + success)
 	if err := os.WriteFile(a.logPath, raw, 0600); err != nil {
 		t.Fatal(err)
 	}

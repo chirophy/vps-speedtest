@@ -621,6 +621,13 @@ func (a *application) handleDelete(w http.ResponseWriter, r *http.Request) {
 		index++
 		id := fmt.Sprintf("%s:%d", revision, index)
 		if selected[id] && strings.TrimSpace(record[6]) == "成功" {
+			// Read skips blank lines, but InputOffset includes them in this span.
+			span := raw[start:end]
+			for bytes.HasPrefix(span, []byte("\n")) || bytes.HasPrefix(span, []byte("\r\n")) {
+				n := bytes.IndexByte(span, '\n') + 1
+				retained.Write(span[:n])
+				span = span[n:]
+			}
 			count++
 		} else {
 			retained.Write(raw[start:end])
