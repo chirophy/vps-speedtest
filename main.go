@@ -1002,8 +1002,6 @@ async function run(){
     input={host:$('h').value.trim(),port:numberInput('p',5201,65535,'端口'),
       t:numberInput('t',10,300,'时长'),P:numberInput('P',1,32,'并发流')};
     if(!input.host)throw new Error('请输入 IP 或域名');
-    const selected=NS[$('sel').value];
-    input.name=selected&&selected.host===input.host&&Number(selected.port||5201)===input.port?selected.name:'';
   }catch(e){$('num').className='err';$('num').textContent=e.message;return}
   setBusy(true);$('save-note').textContent='';
   $('num').className='wait';$('num').textContent='测速中';
