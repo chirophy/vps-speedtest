@@ -1,0 +1,5 @@
+/nodes.json
+/speedtest_log*.csv
+/backups/
+/data/
+/.env*

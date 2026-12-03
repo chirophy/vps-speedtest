@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!.dockerignore
+!main.go
+!main_test.go
+!nodes.example.json

@@ -1,10 +1,29 @@
 # VPS 下行测速
 
-Windows 本地网页工具，使用 Go 标准库和外部 iperf3 测量 VPS 到本机的下行吞吐。当前主实现为 `main.go`，运行入口为 `start-web.bat` 或 `vps-speedtest.exe`。
+通过网页测量 VPS 到运行本工具的机器的下行吞吐。支持 Windows x64 本地程序和 Linux amd64 Docker 容器（含 Unraid）。目标 VPS 需运行 iperf3 服务端。
 
-当前版本：2.2.0，构建目标为 Windows x64。仓库包含源码、测试、构建脚本和示例配置；可执行程序、第三方运行依赖、真实节点配置及测速记录不纳入版本管理。
+Windows 用户可从 [GitHub Releases](https://github.com/chirophy/vps-speedtest/releases/latest) 下载 exe，准备 iperf3 后双击启动。程序版本为 2.2.0，本次发布包含 CSV 删除时保留相邻空行的修复。
 
-## 从源码开始
+## Docker 快速部署
+
+镜像内含 iperf3，节点配置、测速历史和备份保存在挂载的 `/data`。下面以公网服务器上的 HTTPS 站点为例，假定反向代理运行在宿主机。将域名换成自己的浏览器访问地址，在 Bash 中运行：
+
+```bash
+read -rsp '设置网页管理员密码：' APP_PASSWORD && echo
+export APP_PASSWORD
+docker run -d --name vps-speedtest --stop-timeout 30 \
+  -p 127.0.0.1:8123:8123 \
+  -v vps-speedtest-data:/data \
+  -e APP_ORIGIN=https://speed.example.com -e APP_PASSWORD \
+  chirophy/vps-speedtest:latest
+unset APP_PASSWORD
+```
+
+将 HTTPS 站点转发到 `http://127.0.0.1:8123`，保留原始 Host 和 Authorization 请求头。用 `admin` 和上面设置的密码登录。在可信局域网直接访问时，改用 `-p 8123:8123`，并将 `APP_ORIGIN` 设为实际访问的完整地址，例如 `http://192.168.1.10:8123`。普通 HTTP 下登录凭据没有传输加密。
+
+可将旧版的 `nodes.json` 复制到挂载目录，也可直接在页面输入目标。更新镜像后，使用原数据卷重建容器。[Docker Hub 镜像](https://hub.docker.com/r/chirophy/vps-speedtest) · [Unraid 安装、数据迁移与源码构建](docker/README.md)
+
+## Windows 从源码开始
 
 1. 在 Windows 上安装 Go 1.19 或更新版本，确保 `go` 在 PATH 中；编译使用纯 Go 标准库，无需额外 Go 包。
 2. 在项目目录运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`。脚本先测试和静态检查，再生成 `dist\vps-speedtest.exe`。
