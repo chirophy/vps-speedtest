@@ -4,24 +4,17 @@
 
 Windows 用户可从 [GitHub Releases](https://github.com/chirophy/vps-speedtest/releases/latest) 下载 exe，准备 iperf3 后双击启动。程序版本为 2.2.0，本次发布包含 CSV 删除时保留相邻空行的修复。
 
-## Docker 快速部署
+## Docker 一键部署
 
-镜像内含 iperf3，节点配置、测速历史和备份保存在挂载的 `/data`。下面以公网服务器上的 HTTPS 站点为例，假定反向代理运行在宿主机。将域名换成自己的浏览器访问地址，在 Bash 中运行：
+在装有 Docker 的 Linux amd64 服务器上，将 `203.0.113.10` 换成服务器实际 IP，填入自己的强密码，然后运行这一条命令。
 
 ```bash
-read -rsp '设置网页管理员密码：' APP_PASSWORD && echo
-export APP_PASSWORD
-docker run -d --name vps-speedtest --stop-timeout 30 \
-  -p 127.0.0.1:8123:8123 \
-  -v vps-speedtest-data:/data \
-  -e APP_ORIGIN=https://speed.example.com -e APP_PASSWORD \
-  chirophy/vps-speedtest:latest
-unset APP_PASSWORD
+docker run -d --name vps-speedtest --stop-timeout 30 -p 8123:8123 -v vps-speedtest-data:/data -e APP_ORIGIN=http://203.0.113.10:8123 -e APP_PASSWORD='替换为你的强密码' chirophy/vps-speedtest:latest
 ```
 
-将 HTTPS 站点转发到 `http://127.0.0.1:8123`，保留原始 Host 和 Authorization 请求头。用 `admin` 和上面设置的密码登录。在可信局域网直接访问时，改用 `-p 8123:8123`，并将 `APP_ORIGIN` 设为实际访问的完整地址，例如 `http://192.168.1.10:8123`。普通 HTTP 下登录凭据没有传输加密。
+打开 `http://服务器IP:8123`，用 `admin` 和刚设置的密码登录。镜像自带 iperf3，节点配置、测速历史和备份保存在 `vps-speedtest-data` 数据卷中。
 
-可将旧版的 `nodes.json` 复制到挂载目录，也可直接在页面输入目标。更新镜像后，使用原数据卷重建容器。[Docker Hub 镜像](https://hub.docker.com/r/chirophy/vps-speedtest) · [Unraid 安装、数据迁移与源码构建](docker/README.md)
+公网直接使用 HTTP 时，登录凭据以明文传输。若宿主机已有 HTTPS 反向代理，将命令中的端口映射改为 `-p 127.0.0.1:8123:8123`，将 `APP_ORIGIN` 设为实际 HTTPS 访问地址，并让代理转发到 `http://127.0.0.1:8123`，保留 Host 和 Authorization 请求头。[Unraid 安装与数据迁移](docker/README.md) · [Docker Hub 镜像](https://hub.docker.com/r/chirophy/vps-speedtest)
 
 ## Windows 从源码开始
 

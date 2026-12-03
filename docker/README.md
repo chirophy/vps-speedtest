@@ -4,7 +4,7 @@
 
 ## 使用已发布的镜像
 
-Linux amd64 可以直接使用 `chirophy/vps-speedtest:latest`。公网 HTTPS 部署命令见[项目首页](https://github.com/chirophy/vps-speedtest#docker-快速部署)。Unraid 用户可直接使用下方的 Add Container 配置。[Docker Hub](https://hub.docker.com/r/chirophy/vps-speedtest)
+Linux amd64 可以直接使用 `chirophy/vps-speedtest:latest`。单条 `docker run` 命令见[Docker 一键部署](../README.md#docker-一键部署)。Unraid 用户可使用下方的 Add Container 配置。[Docker Hub](https://hub.docker.com/r/chirophy/vps-speedtest)
 
 ## 在 Linux 构建并推送到自己的 Docker Hub 仓库
 
