@@ -6,13 +6,16 @@ Windows 用户可从 [GitHub Releases](https://github.com/chirophy/vps-speedtest
 
 ## Docker 一键部署
 
-在装有 Docker 的 Linux amd64 服务器上，将 `203.0.113.10` 换成服务器实际 IP，填入自己的强密码，然后运行这一条命令。
+在装有 Docker 的 Linux amd64 服务器上，填好以下两个必填参数，再运行下面的命令。
+
+- **`APP_ORIGIN`** 填浏览器实际访问测速页面的地址，包含协议、主机名和实际使用的端口。用公网 IP 直连时，把示例 `http://203.0.113.10:8123` 中的 IP 换成服务器公网 IP；通过 HTTPS 域名反向代理访问时，填 `https://你的域名`。使用非默认端口时带上端口号。
+- **`APP_PASSWORD`** 填你为测速网页设置的强密码。网页登录用户名固定为 `admin`。
 
 ```bash
 docker run -d --name vps-speedtest --stop-timeout 30 -p 8123:8123 -v vps-speedtest-data:/data -e APP_ORIGIN=http://203.0.113.10:8123 -e APP_PASSWORD='替换为你的强密码' chirophy/vps-speedtest:latest
 ```
 
-打开 `http://服务器IP:8123`，用 `admin` 和刚设置的密码登录。镜像自带 iperf3，节点配置、测速历史和备份保存在 `vps-speedtest-data` 数据卷中。
+启动后，在浏览器打开你填写的 `APP_ORIGIN` 并登录。镜像自带 iperf3，节点配置、测速历史和备份保存在 `vps-speedtest-data` 数据卷中。
 
 公网直接使用 HTTP 时，登录凭据以明文传输。若宿主机已有 HTTPS 反向代理，将命令中的端口映射改为 `-p 127.0.0.1:8123:8123`，将 `APP_ORIGIN` 设为实际 HTTPS 访问地址，并让代理转发到 `http://127.0.0.1:8123`，保留 Host 和 Authorization 请求头。[Unraid 安装与数据迁移](docker/README.md) · [Docker Hub 镜像](https://hub.docker.com/r/chirophy/vps-speedtest)
 
