@@ -63,7 +63,9 @@ HTTP Basic 登录在普通 HTTP 下没有传输加密。只在可信局域网开
 
 ## 迁移节点与历史
 
-停止旧服务和新容器，先备份两端的数据。将下列文件按需复制到 `/mnt/user/appdata/vps-speedtest/`。如果两端都已有日志，先分别保留，避免直接覆盖。
+只导入节点时容器可保持运行。按上方 Unraid 路径映射，将文件放到宿主机的 `/mnt/user/appdata/vps-speedtest/nodes.json`，确保 UID 99 可读，然后刷新测速首页。如果使用 Docker 命名卷，请按[导入节点配置](../README.md#导入节点配置)中的 `docker cp` 命令操作。覆盖已有节点配置前先备份。
+
+如果还要迁移测速历史，先停止旧服务和新容器并备份两端的数据，再将下列文件按需复制到 `/mnt/user/appdata/vps-speedtest/`。如果两端都已有日志，先分别保留，避免直接覆盖。
 
 - `nodes.json` 可选。缺少时仍可手动测速。新建配置可参考 `nodes.example.json` 并替换示例地址。
 - `speedtest_log.csv` 可选。按原字节复制，保留 UTF-8 BOM 和七列表头。缺少时首测自动创建。

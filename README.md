@@ -19,6 +19,19 @@ docker run -d --name vps-speedtest --stop-timeout 30 -p 8123:8123 -v vps-speedte
 
 公网直接使用 HTTP 时，登录凭据以明文传输。若宿主机已有 HTTPS 反向代理，将命令中的端口映射改为 `-p 127.0.0.1:8123:8123`，将 `APP_ORIGIN` 设为实际 HTTPS 访问地址，并让代理转发到 `http://127.0.0.1:8123`，保留 Host 和 Authorization 请求头。[Unraid 安装与数据迁移](docker/README.md) · [Docker Hub 镜像](https://hub.docker.com/r/chirophy/vps-speedtest)
 
+### 导入节点配置
+
+容器从 `/data/nodes.json` 读取节点。将自己的 `nodes.json` 上传到服务器，在文件所在目录执行下面的命令。如果容器中已有同名配置，请先备份，复制时会覆盖原文件。
+
+```bash
+docker cp ./nodes.json vps-speedtest:/data/nodes.json
+docker exec -u 0 vps-speedtest chown 99:100 /data/nodes.json
+```
+
+刷新测速首页即可在节点下拉列表中看到新配置，无需重启容器。重建容器时复用 `vps-speedtest-data` 数据卷即可保留节点。[节点 JSON 示例](docker/nodes.example.json)
+
+如果在 Unraid 中将主机目录 `/mnt/user/appdata/vps-speedtest` 映射到了 `/data`，也可以直接把文件放到 `/mnt/user/appdata/vps-speedtest/nodes.json`，确保 UID 99 可读，然后刷新首页。
+
 ## Windows 从源码开始
 
 1. 在 Windows 上安装 Go 1.19 或更新版本，确保 `go` 在 PATH 中；编译使用纯 Go 标准库，无需额外 Go 包。
